@@ -1,6 +1,9 @@
 import random
+import pytest
 
 import sudoku_logic
+from sudoku.generator import generate_puzzle
+from sudoku.solver import count_solutions
 
 
 def count_clues(board):
@@ -117,3 +120,19 @@ def test_generate_puzzle_matches_solution(monkeypatch):
         for row in range(sudoku_logic.SIZE)
         for col in range(sudoku_logic.SIZE)
     )
+
+
+@pytest.mark.parametrize(
+    ("difficulty", "target_clues"),
+    [("easy", 40), ("medium", 32), ("hard", 26)],
+)
+def test_generate_puzzle_difficulty(difficulty, target_clues):
+    puzzle, _solution = generate_puzzle(difficulty=difficulty)
+
+    assert sum(value != 0 for row in puzzle for value in row) == target_clues
+    assert count_solutions(puzzle, limit=2) == 1
+
+
+def test_generate_puzzle_rejects_unknown_difficulty():
+    with pytest.raises(ValueError, match="Unknown difficulty"):
+        generate_puzzle(difficulty="expert")

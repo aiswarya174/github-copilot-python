@@ -60,8 +60,8 @@ def _candidate_is_safe(board: Board, row: int, col: int, candidate: int) -> bool
     for index in range(SIZE):
         if board[row][index] == candidate or board[index][col] == candidate:
             return False
-    start_row = row - row // 3 * 3
-    start_col = col - col // 3 * 3
+    start_row = row - row % 3
+    start_col = col - col % 3
     for box_row in range(start_row, start_row + 3):
         for box_col in range(start_col, start_col + 3):
             if board[box_row][box_col] == candidate:
@@ -85,18 +85,35 @@ def count_solutions(board: Board, limit: int = 2) -> int:
         if count >= limit:
             return
 
+        selected: Optional[tuple[int, int, list[int]]] = None
         for row in range(SIZE):
             for col in range(SIZE):
                 if working[row][col] == EMPTY:
-                    for candidate in range(1, SIZE + 1):
-                        if _candidate_is_safe(working, row, col, candidate):
-                            working[row][col] = candidate
-                            backtrack()
-                            working[row][col] = EMPTY
-                            if count >= limit:
-                                return
-                    return
-        count += 1
+                    candidates = [
+                        candidate
+                        for candidate in range(1, SIZE + 1)
+                        if _candidate_is_safe(working, row, col, candidate)
+                    ]
+                    if not candidates:
+                        return
+                    if selected is None or len(candidates) < len(selected[2]):
+                        selected = (row, col, candidates)
+                        if len(candidates) == 1:
+                            break
+            if selected is not None and len(selected[2]) == 1:
+                break
+
+        if selected is None:
+            count += 1
+            return
+
+        row, col, candidates = selected
+        for candidate in candidates:
+            working[row][col] = candidate
+            backtrack()
+            working[row][col] = EMPTY
+            if count >= limit:
+                return
 
     backtrack()
     return count
