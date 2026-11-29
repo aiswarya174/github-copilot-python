@@ -77,8 +77,8 @@ def remove_cells(board: Board, clues: int) -> None:
     """Remove cells from board until exactly clues cells remain."""
     if not isinstance(clues, int) or isinstance(clues, bool):
         raise TypeError("Clues must be an integer")
-    if not 17 <= clues <= SIZE * SIZE:
-        raise ValueError("Clues must be between 17 and 81")
+    if not 0 <= clues <= SIZE * SIZE:
+        raise ValueError("Clues must be between 0 and 81")
     if len(board) != SIZE or any(len(row) != SIZE for row in board):
         raise ValueError("Board must be a 9x9 grid")
 
@@ -92,29 +92,15 @@ def remove_cells(board: Board, clues: int) -> None:
 
 
 def generate_puzzle(clues: int = 35) -> tuple[Board, Board]:
-    """Create a puzzle and its matching solution with a unique answer."""
+    """Create a puzzle and its matching solution."""
     if not isinstance(clues, int) or isinstance(clues, bool):
         raise TypeError("Clues must be an integer")
-    if not 17 <= clues <= SIZE * SIZE:
-        raise ValueError("Clues must be between 17 and 81")
+    if not 0 <= clues <= SIZE * SIZE:
+        raise ValueError("Clues must be between 0 and 81")
 
-    solution = generate_full_grid()
-    puzzle = deep_copy(solution)
-
-    positions = [(row, col) for row in range(SIZE) for col in range(SIZE)]
-    random.shuffle(positions)
-    remaining_clues = SIZE * SIZE
-
-    from .solver import count_solutions
-
-    for row, col in positions:
-        if remaining_clues <= clues:
-            break
-        saved = puzzle[row][col]
-        puzzle[row][col] = EMPTY
-        if count_solutions(puzzle, limit=2) == 1:
-            remaining_clues -= 1
-        else:
-            puzzle[row][col] = saved
-
+    board = create_empty_board()
+    fill_board(board)
+    solution = deep_copy(board)
+    remove_cells(board, clues)
+    puzzle = deep_copy(board)
     return puzzle, solution
